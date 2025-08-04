@@ -1,0 +1,278 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Apprentissage Ludique</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin:0; padding:0;
+    background:#f0f0f5;
+    color:#333;
+  }
+  header {
+    background:#4caf50;
+    color:#fff;
+    padding:1rem;
+    text-align:center;
+  }
+  main {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  h1, h2 {
+    margin-bottom: 1rem;
+  }
+  .course-list {
+    list-style:none;
+    padding:0;
+  }
+  .course-list li {
+    background:#fff;
+    margin-bottom:1rem;
+    padding:1rem;
+    border-radius:8px;
+    box-shadow:0 0 8px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+  }
+  .course-list li:hover {
+    box-shadow: 0 0 15px rgba(76,175,80,0.7);
+  }
+  .course-list a {
+    text-decoration:none;
+    color:#4caf50;
+    font-weight:bold;
+    font-size:1.2rem;
+    display:block;
+  }
+  .lesson {
+    background:#fff;
+    border-radius:8px;
+    padding:1rem 2rem 2rem;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    margin-bottom:2rem;
+  }
+  .quiz {
+    margin-top:2rem;
+  }
+  .quiz h2 {
+    margin-bottom:1rem;
+  }
+  .question {
+    margin-bottom:1.5rem;
+  }
+  .question p {
+    font-weight:bold;
+    margin-bottom:0.5rem;
+  }
+  .options label {
+    display:block;
+    margin-bottom:0.4rem;
+    cursor:pointer;
+  }
+  button {
+    background:#4caf50;
+    color:#fff;
+    border:none;
+    padding:0.6rem 1.2rem;
+    font-size:1rem;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:1rem;
+  }
+  button:hover {
+    background:#45a049;
+  }
+  #result {
+    margin-top:1rem;
+    font-weight:bold;
+    font-size:1.2rem;
+    color:#333;
+  }
+  nav {
+    margin-bottom:1rem;
+  }
+  nav button {
+    background:#ddd;
+    color:#333;
+    margin-right:0.5rem;
+    padding:0.5rem 1rem;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  nav button:disabled {
+    background:#bbb;
+    cursor:default;
+  }
+  nav a {
+    float:right;
+    margin-top:8px;
+    color:#4caf50;
+    font-weight:bold;
+    text-decoration:none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Apprentissage Ludique</h1>
+</header>
+
+<main id="main-content">
+  <!-- Le contenu sera injecté ici -->
+</main>
+
+<script>
+const courses = {
+  "js-basics": {
+    "title": "Bases de JavaScript",
+    "lessons": [
+      {
+        "title": "Introduction à JavaScript",
+        "content": "JavaScript est un langage de programmation très utilisé pour le web. Il permet de rendre les pages web interactives.",
+        "quiz": [
+          {
+            "question": "JavaScript est un langage côté client, vrai ou faux ?",
+            "options": ["Vrai", "Faux"],
+            "answer": "Vrai"
+          }
+        ]
+      },
+      {
+        "title": "Variables en JavaScript",
+        "content": "Les variables sont utilisées pour stocker des données. En JavaScript, on peut déclarer une variable avec var, let ou const.",
+        "quiz": [
+          {
+            "question": "Quel mot-clé permet de déclarer une variable ?",
+            "options": ["var", "let", "const", "Tous"],
+            "answer": "Tous"
+          }
+        ]
+      }
+    ]
+  }
+};
+
+const main = document.getElementById('main-content');
+
+function renderHome() {
+  let html = `<h2>Nos cours disponibles</h2><ul class="course-list">`;
+  for (const id in courses) {
+    html += `<li><a href="#course=${id}">${courses[id].title}</a></li>`;
+  }
+  html += `</ul>`;
+  main.innerHTML = html;
+}
+
+function renderCourse(id, lessonIndex=0) {
+  const course = courses[id];
+  if (!course) {
+    main.innerHTML = '<p>Cours non trouvé.</p><a href="#">← Retour à l\'accueil</a>';
+    return;
+  }
+  const lesson = course.lessons[lessonIndex];
+  let html = `<nav>
+    <button id="prev-btn"${lessonIndex===0?' disabled':''}>Leçon précédente</button>
+    <button id="next-btn"${lessonIndex===course.lessons.length-1?' disabled':''}>Leçon suivante</button>
+    <a href="#">← Retour à l'accueil</a>
+  </nav>`;
+  html += `<div class="lesson">
+    <h2>${lesson.title}</h2>
+    <p>${lesson.content}</p>
+    <div class="quiz">
+      <h2>Quiz</h2>`;
+  lesson.quiz.forEach((q,i) => {
+    html += `<div class="question" data-index="${i}">
+      <p>${q.question}</p>
+      <div class="options">`;
+    q.options.forEach(opt => {
+      html += `<label><input type="radio" name="q${i}" value="${opt}" /> ${opt}</label>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `<button id="submit-quiz">Valider</button>
+    <div id="result"></div>
+    </div></div>`;
+  main.innerHTML = html;
+
+  document.getElementById('submit-quiz').addEventListener('click', () => {
+    const questions = lesson.quiz;
+    let score = 0;
+    let allAnswered = true;
+    questions.forEach((q,i) => {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      if(!sel) allAnswered = false;
+      else if(sel.value === q.answer) score++;
+    });
+    const resultElem = document.getElementById('result');
+    if (!allAnswered) {
+      resultElem.textContent = 'Merci de répondre à toutes les questions.';
+      resultElem.style.color = 'red';
+      return;
+    }
+    resultElem.textContent = `Résultat : ${score} / ${questions.length} bonne(s) réponse(s)`;
+    resultElem.style.color = 'green';
+  });
+
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    if (lessonIndex > 0) {
+      renderCourse(id, lessonIndex -1);
+      location.hash = `course=${id}&lesson=${lessonIndex-1}`;
+    }
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (lessonIndex < course.lessons.length -1) {
+      renderCourse(id, lessonIndex +1);
+      location.hash = `course=${id}&lesson=${lessonIndex+1}`;
+    }
+  });
+
+  document.querySelector('nav a').addEventListener('click', e => {
+    e.preventDefault();
+    location.hash = '';
+    renderHome();
+  });
+}
+
+function parseHash() {
+  if (!location.hash) return null;
+  const hash = location.hash.slice(1);
+  const params = {};
+  hash.split('&').forEach(pair => {
+    const [k,v] = pair.split('=');
+    params[k] = v;
+  });
+  return params;
+}
+
+window.addEventListener('hashchange', () => {
+  const params = parseHash();
+  if (!params || !params.course) {
+    renderHome();
+  } else {
+    const lessonIndex = params.lesson ? parseInt(params.lesson) : 0;
+    renderCourse(params.course, lessonIndex);
+  }
+});
+
+if (!location.hash) {
+  renderHome();
+} else {
+  const params = parseHash();
+  if (!params.course) {
+    renderHome();
+  } else {
+    const lessonIndex = params.lesson ? parseInt(params.lesson) : 0;
+    renderCourse(params.course, lessonIndex);
+  }
+}
+</script>
+
+</body>
+</html>
+```
